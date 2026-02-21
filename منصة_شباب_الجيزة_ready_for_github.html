@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>منصة شباب الجيزة</title>
+
+<style>
+:root{
+--primary:#0d6efd;
+--dark:#1e1e2f;
+--light:#f5f7fa;
+}
+body{
+margin:0;
+font-family:Tahoma, Arial;
+background:var(--light);
+}
+header{
+background:var(--dark);
+color:white;
+padding:15px;
+text-align:center;
+}
+nav{
+background:white;
+padding:10px;
+display:flex;
+gap:10px;
+justify-content:center;
+flex-wrap:wrap;
+box-shadow:0 2px 5px rgba(0,0,0,.1);
+}
+button{
+padding:8px 15px;
+border:none;
+background:var(--primary);
+color:white;
+cursor:pointer;
+border-radius:6px;
+}
+button:hover{
+opacity:.9;
+}
+.container{
+padding:20px;
+max-width:1000px;
+margin:auto;
+}
+.card{
+background:white;
+padding:15px;
+margin-bottom:15px;
+border-radius:8px;
+box-shadow:0 2px 5px rgba(0,0,0,.1);
+}
+input,textarea,select{
+width:100%;
+padding:8px;
+margin:5px 0 10px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+.hidden{display:none;}
+footer{
+text-align:center;
+padding:10px;
+background:#ddd;
+margin-top:20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+<h2>🚀 منصة شباب الجيزة</h2>
+<p>منصة إخبارية شبابية تجريبية - جاهزة للنشر على GitHub</p>
+</header>
+
+<nav>
+<button onclick="showSection('home')">الرئيسية</button>
+<button onclick="showSection('addNews')">إضافة خبر</button>
+<button onclick="showSection('login')">تسجيل دخول</button>
+<button onclick="logout()">تسجيل خروج</button>
+</nav>
+
+<div class="container">
+
+<section id="home">
+<h3>📰 الأخبار</h3>
+<div id="newsContainer"></div>
+</section>
+
+<section id="addNews" class="hidden">
+<h3>➕ إضافة خبر</h3>
+<input type="text" id="title" placeholder="عنوان الخبر">
+<textarea id="content" placeholder="محتوى الخبر"></textarea>
+<select id="category">
+<option value="رياضة">رياضة</option>
+<option value="تعليم">تعليم</option>
+<option value="تكنولوجيا">تكنولوجيا</option>
+</select>
+<button onclick="addNews()">نشر</button>
+</section>
+
+<section id="login" class="hidden">
+<h3>🔐 تسجيل دخول</h3>
+<input type="text" id="username" placeholder="اسم المستخدم">
+<input type="password" id="password" placeholder="كلمة المرور">
+<button onclick="login()">دخول</button>
+</section>
+
+</div>
+
+<footer>
+© 2026 منصة شباب الجيزة
+</footer>
+
+<script>
+let currentUser=null;
+
+function showSection(id){
+document.querySelectorAll("section").forEach(sec=>sec.classList.add("hidden"));
+document.getElementById(id).classList.remove("hidden");
+}
+
+function login(){
+let user=document.getElementById("username").value;
+let pass=document.getElementById("password").value;
+
+if(user==="admin" && pass==="1234"){
+currentUser=user;
+alert("تم تسجيل الدخول بنجاح");
+showSection("home");
+}else{
+alert("بيانات غير صحيحة");
+}
+}
+
+function logout(){
+currentUser=null;
+alert("تم تسجيل الخروج");
+}
+
+function addNews(){
+if(!currentUser){
+alert("يجب تسجيل الدخول أولاً");
+return;
+}
+
+let title=document.getElementById("title").value.trim();
+let content=document.getElementById("content").value.trim();
+let category=document.getElementById("category").value;
+
+if(!title || !content){
+alert("اكتب كل البيانات");
+return;
+}
+
+let news={
+title:title,
+content:content,
+category:category,
+date:new Date().toLocaleDateString()
+};
+
+let allNews=JSON.parse(localStorage.getItem("news")||"[]");
+allNews.unshift(news);
+localStorage.setItem("news",JSON.stringify(allNews));
+
+document.getElementById("title").value="";
+document.getElementById("content").value="";
+
+renderNews();
+alert("تم نشر الخبر");
+showSection("home");
+}
+
+function renderNews(){
+let container=document.getElementById("newsContainer");
+container.innerHTML="";
+let allNews=JSON.parse(localStorage.getItem("news")||"[]");
+
+if(allNews.length===0){
+container.innerHTML="<p>لا توجد أخبار حالياً</p>";
+return;
+}
+
+allNews.forEach(n=>{
+container.innerHTML+=`
+<div class="card">
+<h4>${n.title}</h4>
+<p><strong>القسم:</strong> ${n.category}</p>
+<p>${n.content}</p>
+<small>${n.date}</small>
+</div>
+`;
+});
+}
+
+renderNews();
+</script>
+
+</body>
+</html>
